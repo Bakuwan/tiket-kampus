@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import { createTicketRouter } from './tickets/router.js';
 import { fileURLToPath } from 'node:url';
 
-export function createApp({ logger = console, ticketService, authenticate, csrfProtection } = {}) {
+export function createApp({ logger = console, ticketService, authRouter, authenticate, csrfProtection } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('view engine', 'ejs');
@@ -13,10 +13,12 @@ export function createApp({ logger = console, ticketService, authenticate, csrfP
   app.use(express.json({ limit: '16kb' }));
   app.use('/assets', express.static(fileURLToPath(new URL('./public/', import.meta.url))));
 
+  app.get('/', (_req, res) => res.redirect(302, '/login'));
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'tiketkampus', scope: 'liveness' });
   });
 
+  if (authRouter) app.use(authRouter);
   if (authenticate) app.use('/tickets', authenticate);
   app.use('/tickets', createTicketRouter({ service: ticketService, csrfProtection }));
 

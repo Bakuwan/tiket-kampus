@@ -1,10 +1,10 @@
 # Kontrak bersama TiketKampus
 
-Status: disetujui pengguna pada 9 Desember 2026 sebagai acuan implementasi. Scaffold dan modul route tiket tersedia; skema domain dan integrasi auth/DB/UI belum tersedia. Perubahan kontrak harus dikoordinasikan dengan pemilik backend, autentikasi, dan antarmuka yang terdampak.
+Status: disetujui pengguna pada 9 Desember 2026 sebagai acuan implementasi. Skema domain, autentikasi, dan UI anggota sudah terintegrasi. UI admin dikerjakan pada TK-04. Perubahan kontrak harus dikoordinasikan dengan pemilik backend, autentikasi, dan antarmuka yang terdampak.
 
 ## Batas kontrak
 
-Aplikasi memakai Express dengan halaman EJS dan form HTML. Kontrak ini mengatur data, identitas, route, akses, respons, dan status. Runtime, dependency, dan alat database scaffold tercatat di [development.md](development.md). Penyimpanan sesi dan konfigurasi deployment publik belum ditentukan.
+Aplikasi memakai Express dengan halaman EJS dan form HTML. Kontrak ini mengatur data, identitas, route, akses, respons, dan status. Runtime, dependency, dan alat database scaffold tercatat di [development.md](development.md). Penyimpanan sesi memakai PostgreSQL. Konfigurasi deployment publik dikerjakan pada TK-05.
 
 ## Data domain
 
@@ -28,7 +28,7 @@ Pada request yang sudah terautentikasi, middleware menyediakan objek server:
 req.user = { id, unit_id, role };
 ```
 
-Objek berasal dari sesi dan data pengguna yang diverifikasi server, bukan field form, parameter URL, atau nilai role/unit dari browser. Detail penyimpanan sesi ditentukan pada TK-00/TK-01.
+Objek berasal dari sesi dan data pengguna yang diverifikasi server, bukan field form, parameter URL, atau nilai role/unit dari browser. Lihat panduan database dan akses untuk detail sesi.
 
 - Member hanya boleh membuat tiket dan membaca daftar/detail tiket sendiri.
 - Member tidak boleh membaca tiket member lain, termasuk dalam unit yang sama.
@@ -99,8 +99,8 @@ Tidak boleh langsung `open -> resolved`, mundur ke status sebelumnya, membuka ul
 ## Rincian integrasi TK-00/TK-02
 
 - Pilihan awal batas input, kategori teks bebas, status HTTP validasi/transisi/redirect, dan variabel EJS sudah dicatat di [ticket-backend.md](ticket-backend.md). Cocokkan dengan DB/UI saat integrasi.
-- Tipe/default ID database final dan normalisasi email masih perlu ditentukan.
-- Hashing password, penyimpanan sesi, konfigurasi cookie, dan perlindungan CSRF.
+- ID ketiga entitas memakai integer identity PostgreSQL. Email untuk login di-trim dan diubah menjadi huruf kecil.
+- Password memakai scrypt. Sesi disimpan di PostgreSQL dan formulir mengirim token CSRF melalui field `_csrf`. Lihat [panduan database dan akses](../db/README.md).
 
 Rincian ini harus tercatat sebelum bagian terkait diimplementasikan paralel. Jangan membuat kontrak berbeda per agent.
 
