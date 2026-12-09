@@ -26,6 +26,13 @@ test('health works without database and reports liveness only', async (t) => {
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
 });
 
+test('root redirects to the login page', async (t) => {
+  const base = await serve(t);
+  const response = await fetch(base, { redirect: 'manual' });
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), '/login');
+});
+
 test('unknown routes remain unavailable instead of pretending features exist', async (t) => {
   const base = await serve(t);
   const response = await fetch(`${base}/missing`);

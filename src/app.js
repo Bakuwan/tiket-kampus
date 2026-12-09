@@ -13,6 +13,7 @@ export function createApp({ logger = console, ticketService, authRouter, authent
   app.use(express.json({ limit: '16kb' }));
   app.use('/assets', express.static(fileURLToPath(new URL('./public/', import.meta.url))));
 
+  app.get('/', (_req, res) => res.redirect(302, '/login'));
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'tiketkampus', scope: 'liveness' });
   });
