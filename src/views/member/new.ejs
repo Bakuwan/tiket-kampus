@@ -1,0 +1,159 @@
+<%
+  const token = (typeof csrfToken === 'string' && csrfToken)
+    || (typeof locals !== 'undefined' && typeof locals._csrf === 'string' ? locals._csrf : '');
+  const currentUser = typeof user !== 'undefined' && user ? user : {};
+  const valMap = typeof values !== 'undefined' && values ? values : {};
+  const errMap = typeof errors !== 'undefined' && errors ? errors : {};
+  const limits = typeof fieldLimits !== 'undefined' && fieldLimits
+    ? fieldLimits
+    : { title: 200, category: 100, location: 200, description: 5000 };
+  const unitDisplay = currentUser.unit_name ? currentUser.unit_name : `Unit ${currentUser.unit_id || '-'}`;
+
+  const requiredMessages = {
+    title: 'Judul laporan wajib diisi.',
+    category: 'Kategori fasilitas wajib diisi.',
+    location: 'Lokasi kejadian wajib diisi.',
+    description: 'Deskripsi masalah wajib diisi.',
+  };
+
+  function getErrorMessage(field) {
+    const code = errMap[field];
+    if (!code) return '';
+    if (code === 'required') return requiredMessages[field] || 'Isian ini wajib diisi.';
+    if (code === 'too_long') return `Melebihi batas maksimum ${limits[field]} karakter.`;
+    if (code === 'invalid') return 'Format isian tidak valid.';
+    return String(code);
+  }
+
+  const hasErrors = Object.keys(errMap).length > 0;
+%>
+<%- include('../shared/head', { pageTitle: 'Buat Laporan', activeNav: 'new', narrowShell: true, user: currentUser, csrfToken: token }) %>
+
+<a class="back-link" href="/tickets">&larr; Kembali ke Laporan Saya</a>
+
+<header class="page-header">
+  <div>
+    <p class="page-eyebrow"><%= unitDisplay %> &middot; Formulir Pengajuan</p>
+    <h1 class="page-title">Buat Laporan Fasilitas</h1>
+    <p class="page-subtitle">Status awal laporan otomatis tercatat sebagai Terbuka untuk ditinjau pengelola unit.</p>
+  </div>
+</header>
+
+<%- include('../shared/flash') %>
+
+<% if (hasErrors) { %>
+  <div class="alert alert--error" role="alert">
+    <p class="alert-title">Laporan belum dapat disimpan</p>
+    <p class="alert-text">Periksa kolom yang ditandai merah di bawah ini sebelum mengirim ulang.</p>
+  </div>
+<% } %>
+
+<section class="report-sheet" aria-label="Formulir laporan fasilitas">
+  <form method="post" action="/tickets" novalidate data-enhance-submit>
+    <% if (token) { %>
+      <input type="hidden" name="_csrf" value="<%= token %>">
+    <% } %>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="title">Judul Laporan</label>
+        <span class="field-counter" id="title-counter">0 / <%= limits.title %></span>
+      </div>
+      <input
+        class="field-control"
+        id="title"
+        name="title"
+        type="text"
+        maxlength="<%= limits.title %>"
+        required
+        data-counter-target="title-counter"
+        value="<%= typeof valMap.title === 'string' ? valMap.title : '' %>"
+        placeholder="Ringkas dan jelas, mis. Proyektor tidak menyala"
+        <% if (errMap.title) { %>aria-invalid="true" aria-describedby="title-error"<% } else { %>aria-describedby="title-hint"<% } %>
+      >
+      <% if (errMap.title) { %>
+        <p class="field-error" id="title-error"><%= getErrorMessage('title') %></p>
+      <% } else { %>
+        <p class="field-hint" id="title-hint">Maksimum <%= limits.title %> karakter.</p>
+      <% } %>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="category">Kategori</label>
+          <span class="field-counter" id="category-counter">0 / <%= limits.category %></span>
+        </div>
+        <input
+          class="field-control"
+          id="category"
+          name="category"
+          type="text"
+          maxlength="<%= limits.category %>"
+          required
+          data-counter-target="category-counter"
+          value="<%= typeof valMap.category === 'string' ? valMap.category : '' %>"
+          placeholder="Mis. Peralatan Kelas, Kelistrikan, Jaringan"
+          <% if (errMap.category) { %>aria-invalid="true" aria-describedby="category-error"<% } %>
+        >
+        <% if (errMap.category) { %>
+          <p class="field-error" id="category-error"><%= getErrorMessage('category') %></p>
+        <% } %>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="location">Lokasi</label>
+          <span class="field-counter" id="location-counter">0 / <%= limits.location %></span>
+        </div>
+        <input
+          class="field-control"
+          id="location"
+          name="location"
+          type="text"
+          maxlength="<%= limits.location %>"
+          required
+          data-counter-target="location-counter"
+          value="<%= typeof valMap.location === 'string' ? valMap.location : '' %>"
+          placeholder="Mis. Gedung B Ruang 204"
+          <% if (errMap.location) { %>aria-invalid="true" aria-describedby="location-error"<% } %>
+        >
+        <% if (errMap.location) { %>
+          <p class="field-error" id="location-error"><%= getErrorMessage('location') %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="description">Deskripsi Masalah</label>
+        <span class="field-counter" id="description-counter">0 / <%= limits.description %></span>
+      </div>
+      <textarea
+        class="field-control"
+        id="description"
+        name="description"
+        rows="6"
+        maxlength="<%= limits.description %>"
+        required
+        data-counter-target="description-counter"
+        placeholder="Jelaskan kondisi kerusakan, sejak kapan terjadi, atau detail lain yang membantu petugas."
+        <% if (errMap.description) { %>aria-invalid="true" aria-describedby="description-error"<% } else { %>aria-describedby="description-hint"<% } %>
+      ><%= typeof valMap.description === 'string' ? valMap.description : '' %></textarea>
+      <% if (errMap.description) { %>
+        <p class="field-error" id="description-error"><%= getErrorMessage('description') %></p>
+      <% } else { %>
+        <p class="field-hint" id="description-hint">Sertakan detail spesifik agar pemeriksaan di lapangan lebih cepat.</p>
+      <% } %>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-loading-text="Mengirim laporan...">
+        Kirim Laporan
+      </button>
+      <a class="btn btn-secondary" href="/tickets">Batal</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../shared/footer') %>

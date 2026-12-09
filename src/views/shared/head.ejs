@@ -1,0 +1,59 @@
+<%
+  const currentTitle = typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : 'TiketKampus';
+  const currentBodyClass = typeof bodyClass !== 'undefined' && bodyClass ? bodyClass : '';
+  const shouldHideNav = typeof hideNav !== 'undefined' && Boolean(hideNav);
+  const currentNav = typeof activeNav !== 'undefined' ? activeNav : null;
+  const currentUser = typeof user !== 'undefined' && user ? user : null;
+  const shellModifier = typeof narrowShell !== 'undefined' && narrowShell ? ' page-shell--narrow' : '';
+  const token = (typeof csrfToken === 'string' && csrfToken)
+    || (typeof locals !== 'undefined' && typeof locals._csrf === 'string' ? locals._csrf : '');
+  const unitDisplay = currentUser
+    ? (currentUser.unit_name ? currentUser.unit_name : `Unit ${currentUser.unit_id}`)
+    : '';
+  const ticketsHomeHref = currentUser && currentUser.role === 'admin' ? '/tickets' : '/tickets';
+%><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= currentTitle %> — TiketKampus</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="<%= currentBodyClass %>">
+  <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+  <% if (!shouldHideNav) { %>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="<%= ticketsHomeHref %>">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="22" height="20" rx="2" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M8 10h12M8 15h8M8 20h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            <circle cx="20.5" cy="18.5" r="2.5" fill="currentColor"></circle>
+          </svg>
+          <span>TiketKampus</span>
+        </a>
+        <% if (unitDisplay) { %>
+          <span class="unit-chip"><%= unitDisplay %></span>
+        <% } %>
+      </div>
+      <% if (currentUser) { %>
+      <nav class="nav-bar" aria-label="Navigasi utama">
+        <a class="nav-link" href="/tickets"<% if (currentNav === 'tickets') { %> aria-current="page"<% } %>>
+          <%= currentUser.role === 'admin' ? 'Daftar Unit' : 'Laporan Saya' %>
+        </a>
+        <% if (currentUser.role === 'member') { %>
+          <a class="nav-link" href="/tickets/new"<% if (currentNav === 'new') { %> aria-current="page"<% } %>>Buat Laporan</a>
+        <% } %>
+        <form class="logout-form" method="post" action="/logout">
+          <% if (token) { %>
+            <input type="hidden" name="_csrf" value="<%= token %>">
+          <% } %>
+          <button type="submit" class="btn btn-ghost">Keluar</button>
+        </form>
+      </nav>
+      <% } %>
+    </div>
+  </header>
+  <% } %>
+  <main id="main-content" class="page-shell<%= shellModifier %>">

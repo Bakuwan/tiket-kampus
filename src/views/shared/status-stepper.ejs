@@ -1,0 +1,27 @@
+<%
+  const labels = typeof statusLabels !== 'undefined' && statusLabels
+    ? statusLabels
+    : { open: 'Terbuka', in_progress: 'Diproses', resolved: 'Selesai' };
+  const order = ['open', 'in_progress', 'resolved'];
+  const captions = {
+    open: 'Laporan diterima sistem unit',
+    in_progress: 'Sedang ditangani petugas unit',
+    resolved: 'Penanganan fasilitas selesai',
+  };
+  const currentIndex = order.indexOf(typeof status === 'string' ? status : 'open');
+%>
+<ol class="stepper" aria-label="Tahapan penanganan laporan">
+  <% order.forEach((stepKey, idx) => {
+    const isDone = currentIndex > idx || (stepKey === 'resolved' && currentIndex === idx);
+    const isCurrent = currentIndex === idx && stepKey !== 'resolved';
+    const stateClass = isDone ? 'stepper-item--done' : (isCurrent ? 'stepper-item--current' : '');
+  %>
+    <li class="stepper-item <%= stateClass %>"<% if (currentIndex === idx) { %> aria-current="step"<% } %>>
+      <span class="stepper-num" aria-hidden="true"><%= isDone ? '✓' : idx + 1 %></span>
+      <div>
+        <span class="stepper-label"><%= labels[stepKey] || stepKey %></span>
+        <span class="stepper-caption"><%= captions[stepKey] %></span>
+      </div>
+    </li>
+  <% }); %>
+</ol>

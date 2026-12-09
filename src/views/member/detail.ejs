@@ -1,0 +1,73 @@
+<%
+  const token = (typeof csrfToken === 'string' && csrfToken)
+    || (typeof locals !== 'undefined' && typeof locals._csrf === 'string' ? locals._csrf : '');
+  const currentUser = typeof user !== 'undefined' && user ? user : {};
+  const item = typeof ticket !== 'undefined' && ticket ? ticket : {};
+  const errMap = typeof errors !== 'undefined' && errors ? errors : {};
+  const labels = typeof statusLabels !== 'undefined' && statusLabels
+    ? statusLabels
+    : { open: 'Terbuka', in_progress: 'Diproses', resolved: 'Selesai' };
+  const unitDisplay = currentUser.unit_name ? currentUser.unit_name : `Unit ${currentUser.unit_id || '-'}`;
+
+  function formatDate(raw) {
+    if (!raw) return '-';
+    const d = raw instanceof Date ? raw : new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    return new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    }).format(d);
+  }
+%>
+<%- include('../shared/head', { pageTitle: `Laporan #${item.id}`, activeNav: 'tickets', narrowShell: true, user: currentUser, csrfToken: token }) %>
+
+<a class="back-link" href="/tickets">&larr; Kembali ke Laporan Saya</a>
+
+<%- include('../shared/flash') %>
+
+<% if (Object.keys(errMap).length > 0) { %>
+  <div class="alert alert--error" role="alert">
+    <p class="alert-text">Terjadi kendala saat memproses permintaan pada laporan ini.</p>
+  </div>
+<% } %>
+
+<article class="report-sheet" aria-labelledby="ticket-detail-title">
+  <div class="detail-strip">
+    <span class="detail-id">LAPORAN #<%= item.id %></span>
+    <%- include('../shared/status-badge', { status: item.status, statusLabels: labels }) %>
+  </div>
+
+  <h1 id="ticket-detail-title" class="detail-title"><%= item.title %></h1>
+
+  <h2 class="section-heading">Progres Penanganan</h2>
+  <%- include('../shared/status-stepper', { status: item.status, statusLabels: labels }) %>
+
+  <h2 class="section-heading">Rincian Laporan</h2>
+  <dl class="meta-grid">
+    <div class="meta-entry">
+      <dt>Kategori</dt>
+      <dd><%= item.category %></dd>
+    </div>
+    <div class="meta-entry">
+      <dt>Lokasi</dt>
+      <dd><%= item.location %></dd>
+    </div>
+    <div class="meta-entry">
+      <dt>Waktu Dilaporkan</dt>
+      <dd>
+        <time datetime="<%= item.created_at instanceof Date ? item.created_at.toISOString() : String(item.created_at || '') %>">
+          <%= formatDate(item.created_at) %>
+        </time>
+      </dd>
+    </div>
+    <div class="meta-entry">
+      <dt>Unit Layanan</dt>
+      <dd><%= unitDisplay %></dd>
+    </div>
+  </dl>
+
+  <h2 class="section-heading">Deskripsi Masalah</h2>
+  <div class="description-box"><%= item.description %></div>
+</article>
+
+<%- include('../shared/footer') %>
