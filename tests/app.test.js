@@ -28,7 +28,7 @@ test('health works without database and reports liveness only', async (t) => {
 
 test('unknown routes remain unavailable instead of pretending features exist', async (t) => {
   const base = await serve(t);
-  const response = await fetch(`${base}/tickets`);
+  const response = await fetch(`${base}/missing`);
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), { error: 'Not found' });
 });
