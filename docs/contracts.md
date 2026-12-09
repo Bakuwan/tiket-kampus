@@ -1,6 +1,6 @@
 # Kontrak bersama TiketKampus
 
-Status: disetujui pengguna pada 9 Desember 2026 sebagai acuan implementasi. Scaffold tersedia, tetapi route fitur dan skema domain belum diimplementasikan. Perubahan kontrak harus dikoordinasikan dengan pemilik backend, autentikasi, dan antarmuka yang terdampak.
+Status: disetujui pengguna pada 9 Desember 2026 sebagai acuan implementasi. Scaffold dan modul route tiket tersedia; skema domain dan integrasi auth/DB/UI belum tersedia. Perubahan kontrak harus dikoordinasikan dengan pemilik backend, autentikasi, dan antarmuka yang terdampak.
 
 ## Batas kontrak
 
@@ -96,11 +96,10 @@ open -> in_progress -> resolved
 
 Tidak boleh langsung `open -> resolved`, mundur ke status sebelumnya, membuka ulang tiket, atau mengirim status di luar daftar. Request perubahan ke status yang sama juga tidak termasuk transisi. Perubahan yang tidak valid harus ditolak tanpa mengubah data dan menampilkan kesalahan. Pemeriksaan transisi dan perubahan data harus konsisten meskipun ada request bersamaan.
 
-## Rincian yang masih perlu ditetapkan di TK-00
+## Rincian integrasi TK-00/TK-02
 
-- Daftar kategori, batas panjang input, normalisasi email, dan tipe ID.
-- Status HTTP tepat untuk kegagalan validasi/transisi dan kode redirect; perilaku pada tabel respons di atas wajib dipertahankan.
-- Kontrak variabel EJS, format error field, dan nilai form yang boleh dipertahankan ketika gagal.
+- Pilihan awal batas input, kategori teks bebas, status HTTP validasi/transisi/redirect, dan variabel EJS sudah dicatat di [ticket-backend.md](ticket-backend.md). Cocokkan dengan DB/UI saat integrasi.
+- Tipe/default ID database final dan normalisasi email masih perlu ditentukan.
 - Hashing password, penyimpanan sesi, konfigurasi cookie, dan perlindungan CSRF.
 
 Rincian ini harus tercatat sebelum bagian terkait diimplementasikan paralel. Jangan membuat kontrak berbeda per agent.

@@ -26,7 +26,7 @@ src/
   config/env.js      validasi konfigurasi
   db/pool.js         factory pool PostgreSQL
   auth/              kosong, milik TK-01
-  tickets/           kosong, milik TK-02
+  tickets/           router, service, validasi, dan adapter SQL TK-02
   views/             direktori EJS kosong untuk anggota UI
   public/            aset statis, dipasang di /assets
 scripts/check-db.js  pemeriksaan koneksi, tanpa perubahan skema
@@ -38,15 +38,15 @@ tests/               pengujian fondasi
 
 - Tambahkan router auth dan tiket di `createApp()` setelah parser dan sebelum handler 404.
 - `src/app.js` tidak memanggil `listen` dan tidak membuat koneksi DB saat import, sehingga mudah diuji tanpa DB.
-- Tidak ada identitas palsu dari header atau query. TK-01 memasang middleware yang menghasilkan `req.user` dari sesi tepercaya.
+- Tidak ada identitas palsu dari header atau query. TK-01 memasang middleware yang menghasilkan `req.user` dari sesi tepercaya. Titik injection auth/service/CSRF tersedia di `createApp`; lihat `ticket-backend.md`.
 - TK-02 memisahkan logika tiket dari repository database. Gunakan repository in-memory hanya di test sementara DB belum selesai.
-- EJS telah dikonfigurasi, tetapi belum ada halaman login/member/admin. Route kontrak yang belum diimplementasikan saat ini menghasilkan 404.
+- EJS telah dikonfigurasi, tetapi belum ada halaman login/member/admin. Route tiket tersedia dan menolak akses tanpa identitas; template dan dependency asli masih perlu disambungkan.
 - `/health` adalah liveness proses saja. Respons ini tidak membuktikan database terhubung atau fitur aplikasi siap. Readiness DB ditambahkan setelah integrasi.
 - Handler error awal mengembalikan JSON teknis generik. Handler form dan halaman EJS beserta pesan validasi dibuat pada task fitur sesuai kontrak, sebelum fallback ini.
 
 ## Batas penyelesaian TK-00
 
-Scaffold menyediakan scripts, lint/test, CI, Dockerfile, dan Compose lokal. TK-00 belum lengkap untuk semua task paralel: tipe ID, kategori, batas input, kontrak variabel EJS, sesi/cookie, hashing password, serta CSRF masih perlu disepakati dengan pemilik bagian terkait. Jangan menganggap tabel, login, atau backend tiket sudah tersedia.
+Scaffold menyediakan scripts, lint/test, CI, Dockerfile, dan Compose lokal. TK-00 belum lengkap untuk semua task paralel: tipe ID, kategori, batas input, kontrak variabel EJS, sesi/cookie, hashing password, serta CSRF masih perlu disepakati dengan pemilik bagian terkait. Jangan menganggap tabel, login, atau integrasi end-to-end tiket sudah tersedia. Modul TK-02 dan rincian validasi/view awal ada di `ticket-backend.md`.
 
 CI menjalankan lint, test, validasi Compose dan build image. Pemeriksaan integrasi DB dan alur autentikasi/tiket ditambahkan bersama fitur tersebut, bukan diganti dengan health check.
 

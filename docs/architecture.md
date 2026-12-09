@@ -1,6 +1,6 @@
 # Arsitektur dan keputusan
 
-Status: rancangan usulan berdasarkan S3 dan S4 di `requirements.md`; kontrak Express + EJS telah disetujui pengguna di [contracts.md](contracts.md). Scaffold aplikasi, Dockerfile, dan Compose lokal sudah tersedia; baseline alat tercatat di [development.md](development.md). Domain database, autentikasi, fitur tiket, dan deployment EC2 belum diimplementasikan.
+Status: rancangan usulan berdasarkan S3 dan S4 di `requirements.md`; kontrak Express + EJS telah disetujui pengguna di [contracts.md](contracts.md). Scaffold aplikasi, Dockerfile, dan Compose lokal sudah tersedia; baseline alat tercatat di [development.md](development.md). Modul backend tiket tersedia untuk integrasi; domain database, autentikasi, UI, dan deployment EC2 belum diimplementasikan.
 
 ## ADR-001: satu aplikasi untuk prototipe
 
@@ -73,7 +73,7 @@ db/                     # Migration dan seed
 tests/                  # Pengujian integrasi dan alur pengguna
 ```
 
-Struktur scaffold aktual dan titik integrasi ada di `development.md`. File aplikasi memakai `.js` dengan ESM. Direktori fitur masih kosong.
+Struktur scaffold aktual dan titik integrasi ada di `development.md`. File aplikasi memakai `.js` dengan ESM. Direktori auth/UI masih kosong; modul tiket dan titik integrasinya tercatat di `ticket-backend.md`.
 
 ## Format keputusan berikutnya
 

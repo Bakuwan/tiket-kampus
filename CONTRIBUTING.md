@@ -3,7 +3,7 @@
 ## Dari issue ke PR
 
 1. Buat issue dengan tujuan, batas scope, acceptance criteria, dependency task, dan penanggung jawab.
-2. Satu task memakai satu branch, misalnya `feat/12-nama-fitur`, `fix/23-nama-bug`, atau `docs/8-requirements`.
+2. Satu task memakai satu branch. Gunakan nama fitur langsung tanpa kode task, misalnya `feat/backend-tiket`, `fix/status-tiket`, atau `docs/requirements`.
 3. Gunakan clone atau worktree terpisah untuk setiap pekerjaan paralel. Setiap agent harus mengetahui issue, branch, dan batas file yang menjadi tanggung jawabnya.
 4. Buat PR kecil yang menyelesaikan satu tujuan. Kaitkan issue dan sertakan bukti verifikasi.
 5. Minta review anggota lain sebelum merge. Rekomendasi pengaturan hosting repo: lindungi branch utama, wajibkan satu approval dan CI lulus setelah CI tersedia.

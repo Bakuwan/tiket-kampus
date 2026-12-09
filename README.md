@@ -2,7 +2,7 @@
 
 Prototipe SaaS laporan fasilitas kampus dengan pemisahan data per unit. Member membuat dan memantau laporan sendiri; admin mengelola laporan unitnya.
 
-Repo sudah berisi fondasi Express + EJS, koneksi PostgreSQL, test, lint, CI, dan Docker Compose lokal. Login, skema/seed database, halaman pengguna, dan backend tiket belum diimplementasikan.
+Repo sudah berisi fondasi Express + EJS, koneksi PostgreSQL, test, lint, CI, dan Docker Compose lokal. Modul backend tiket sudah tersedia untuk integrasi. Login, skema/seed database, halaman pengguna, dan wiring fitur ke dependency asli belum diimplementasikan.
 
 ## Mulai lokal tanpa database
 
@@ -14,7 +14,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Periksa [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health). Endpoint ini hanya memeriksa proses aplikasi, bukan koneksi DB atau kesiapan fitur. `/` dan route fitur yang belum dibuat menghasilkan 404.
+Periksa [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health). Endpoint ini hanya memeriksa proses aplikasi, bukan koneksi DB atau kesiapan fitur. `/` menghasilkan 404; route `/tickets` mengarahkan ke `/login` sampai autentikasi asli tersambung. Halaman login belum tersedia.
 
 `.env.example` berisi credential contoh untuk lokal. Ganti credential sebelum dipakai pada server dan jangan commit `.env`.
 
@@ -62,6 +62,7 @@ docker compose --env-file .env.example config --quiet
 - [Instruksi agent](AGENTS.md): aturan kerja sebelum mengubah kode.
 - [Requirement](docs/requirements.md): scope dan acceptance criteria.
 - [Kontrak bersama](docs/contracts.md): route, form, akses, dan status.
+- [Backend tiket TK-02](docs/ticket-backend.md): modul, wiring auth/DB/CSRF, kontrak view, dan batas pengujian.
 - [Fondasi dan integrasi](docs/development.md): pilihan alat, struktur, batas scaffold, dan cara memindahkan ke repo baru.
 - [Arsitektur](docs/architecture.md): alasan dan konsekuensi keputusan.
 - [Backlog tim](docs/backlog.md): pembagian task dan contoh prompt agent.

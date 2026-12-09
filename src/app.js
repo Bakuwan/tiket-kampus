@@ -1,8 +1,9 @@
 import express from 'express';
 import helmet from 'helmet';
+import { createTicketRouter } from './tickets/router.js';
 import { fileURLToPath } from 'node:url';
 
-export function createApp({ logger = console } = {}) {
+export function createApp({ logger = console, ticketService, authenticate, csrfProtection } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('view engine', 'ejs');
@@ -15,6 +16,9 @@ export function createApp({ logger = console } = {}) {
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'tiketkampus', scope: 'liveness' });
   });
+
+  if (authenticate) app.use('/tickets', authenticate);
+  app.use('/tickets', createTicketRouter({ service: ticketService, csrfProtection }));
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
   app.use((error, _req, res, _next) => {
