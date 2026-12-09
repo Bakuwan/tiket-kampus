@@ -1,0 +1,8 @@
+<%
+  const labels = typeof statusLabels !== 'undefined' && statusLabels
+    ? statusLabels
+    : { open: 'Terbuka', in_progress: 'Diproses', resolved: 'Selesai' };
+  const rawStatus = typeof status === 'string' ? status : '';
+  const normalized = Object.hasOwn(labels, rawStatus) ? rawStatus : 'open';
+  const labelText = labels[normalized] || rawStatus;
+%><span class="stamp stamp--<%= normalized %>"><span class="stamp-dot" aria-hidden="true"></span><%= labelText %></span>

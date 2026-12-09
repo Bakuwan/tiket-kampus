@@ -1,0 +1,81 @@
+<%
+  const token = (typeof csrfToken === 'string' && csrfToken)
+    || (typeof locals !== 'undefined' && typeof locals._csrf === 'string' ? locals._csrf : '');
+  const currentUser = typeof user !== 'undefined' && user ? user : {};
+  const ticketList = Array.isArray(tickets) ? tickets : [];
+  const errMap = typeof errors !== 'undefined' && errors ? errors : {};
+  const labels = typeof statusLabels !== 'undefined' && statusLabels
+    ? statusLabels
+    : { open: 'Terbuka', in_progress: 'Diproses', resolved: 'Selesai' };
+  const unitDisplay = currentUser.unit_name ? currentUser.unit_name : `Unit ${currentUser.unit_id || '-'}`;
+
+  function formatDate(raw) {
+    if (!raw) return 'Baru saja';
+    const d = raw instanceof Date ? raw : new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    return new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(d);
+  }
+%>
+<%- include('../shared/head', { pageTitle: 'Laporan Saya', activeNav: 'tickets', user: currentUser, csrfToken: token }) %>
+
+<header class="page-header">
+  <div>
+    <p class="page-eyebrow"><%= unitDisplay %> &middot; Arsip Anggota</p>
+    <h1 class="page-title">Laporan Saya</h1>
+    <p class="page-subtitle">Daftar laporan fasilitas yang Anda kirimkan dan status terkininya.</p>
+  </div>
+  <a class="btn btn-primary" href="/tickets/new">+ Buat Laporan</a>
+</header>
+
+<%- include('../shared/flash') %>
+
+<% if (Object.keys(errMap).length > 0) { %>
+  <div class="alert alert--error" role="alert">
+    <p class="alert-text">Parameter daftar tidak valid. Menampilkan data yang tersedia.</p>
+  </div>
+<% } %>
+
+<% if (ticketList.length === 0) { %>
+  <section class="empty-sheet" aria-labelledby="empty-title">
+    <p class="empty-sheet-code">Belum Ada Catatan</p>
+    <h2 id="empty-title" class="empty-sheet-title">Belum ada laporan fasilitas yang Anda kirim</h2>
+    <p class="empty-sheet-body">
+      Jika menemukan ruang kelas, perangkat lab, atau fasilitas umum yang bermasalah di <%= unitDisplay %>, buat laporan baru agar dapat ditindaklanjuti.
+    </p>
+    <a class="btn btn-primary" href="/tickets/new">Buat Laporan Pertama</a>
+  </section>
+<% } else { %>
+  <div class="ledger-summary">
+    <span>Menampilkan <strong><%= ticketList.length %></strong> laporan milik Anda</span>
+  </div>
+  <ul class="ledger-list">
+    <% ticketList.forEach((ticket) => { %>
+      <li class="ledger-item">
+        <a class="ledger-link" href="/tickets/<%= encodeURIComponent(ticket.id) %>">
+          <span class="ledger-code">#<%= ticket.id %></span>
+          <div class="ledger-main">
+            <h2 class="ledger-title"><%= ticket.title %></h2>
+            <p class="ledger-meta">
+              <span><%= ticket.category %></span>
+              <span class="ledger-meta-sep" aria-hidden="true">&middot;</span>
+              <span><%= ticket.location %></span>
+              <span class="ledger-meta-sep" aria-hidden="true">&middot;</span>
+              <time datetime="<%= ticket.created_at instanceof Date ? ticket.created_at.toISOString() : String(ticket.created_at || '') %>">
+                <%= formatDate(ticket.created_at) %>
+              </time>
+            </p>
+          </div>
+          <div class="ledger-aside">
+            <%- include('../shared/status-badge', { status: ticket.status, statusLabels: labels }) %>
+            <span class="ledger-arrow" aria-hidden="true">Detail &rarr;</span>
+          </div>
+        </a>
+      </li>
+    <% }); %>
+  </ul>
+<% } %>
+
+<%- include('../shared/footer') %>

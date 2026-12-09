@@ -1,0 +1,15 @@
+<%
+  const flashData = typeof flash !== 'undefined' && flash ? flash : null;
+  if (flashData) {
+    const isObj = typeof flashData === 'object';
+    const type = isObj && ['error', 'success', 'info'].includes(flashData.type) ? flashData.type : 'info';
+    const message = isObj ? flashData.message : String(flashData);
+    if (message) {
+%>
+  <div class="alert alert--<%= type %>" role="<%= type === 'error' ? 'alert' : 'status' %>">
+    <p class="alert-text"><%= message %></p>
+  </div>
+<%
+    }
+  }
+%>

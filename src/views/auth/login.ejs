@@ -1,0 +1,84 @@
+<%
+  const token = (typeof csrfToken === 'string' && csrfToken)
+    || (typeof locals !== 'undefined' && typeof locals._csrf === 'string' ? locals._csrf : '');
+  const valMap = typeof values !== 'undefined' && values ? values : {};
+  const errMap = typeof errors !== 'undefined' && errors ? errors : {};
+  const topError = (typeof error === 'string' && error)
+    || errMap.form
+    || (Object.keys(errMap).length > 0 ? 'Email atau kata sandi belum valid. Periksa kembali isian Anda.' : '');
+%>
+<%- include('../shared/head', { pageTitle: 'Masuk', hideNav: true, bodyClass: 'page-auth', user: null, csrfToken: token }) %>
+
+<section class="auth-card" aria-labelledby="login-heading">
+  <div class="auth-brand">
+    <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect x="3" y="4" width="22" height="20" rx="2" stroke="currentColor" stroke-width="2"></rect>
+      <path d="M8 10h12M8 15h8M8 20h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      <circle cx="20.5" cy="18.5" r="2.5" fill="currentColor"></circle>
+    </svg>
+    <span>TiketKampus</span>
+  </div>
+
+  <h1 id="login-heading" class="auth-title">Masuk ke Layanan Unit</h1>
+  <p class="auth-subtitle">Laporkan kerusakan fasilitas dan pantau penanganannya secara langsung.</p>
+
+  <%- include('../shared/flash') %>
+
+  <% if (topError) { %>
+    <div class="alert alert--error" role="alert">
+      <p class="alert-text"><%= topError %></p>
+    </div>
+  <% } %>
+
+  <form method="post" action="/login" novalidate data-enhance-submit>
+    <% if (token) { %>
+      <input type="hidden" name="_csrf" value="<%= token %>">
+    <% } %>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="email">Email Kampus</label>
+      </div>
+      <input
+        class="field-control"
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        value="<%= typeof valMap.email === 'string' ? valMap.email : '' %>"
+        placeholder="nama@kampus.ac.id"
+        <% if (errMap.email) { %>aria-invalid="true" aria-describedby="email-error"<% } %>
+      >
+      <% if (errMap.email) { %>
+        <p class="field-error" id="email-error"><%= errMap.email %></p>
+      <% } %>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="password">Kata Sandi</label>
+      </div>
+      <input
+        class="field-control"
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        <% if (errMap.password) { %>aria-invalid="true" aria-describedby="password-error"<% } %>
+      >
+      <% if (errMap.password) { %>
+        <p class="field-error" id="password-error"><%= errMap.password %></p>
+      <% } %>
+    </div>
+
+    <button type="submit" class="btn btn-primary auth-submit" data-loading-text="Memeriksa akun...">
+      Masuk
+    </button>
+  </form>
+</section>
+
+<p class="auth-note">Akses akun diatur sesuai unit masing-masing oleh pengelola kampus.</p>
+
+<%- include('../shared/footer') %>

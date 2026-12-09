@@ -63,6 +63,8 @@ docker compose --env-file .env.example config --quiet
 - [Requirement](docs/requirements.md): scope dan acceptance criteria.
 - [Kontrak bersama](docs/contracts.md): route, form, akses, dan status.
 - [Backend tiket TK-02](docs/ticket-backend.md): modul, wiring auth/DB/CSRF, kontrak view, dan batas pengujian.
+- [UI anggota & panduan desain TK-03](docs/member-ui.md): hasil UI anggota, kontrak auth/CSRF, panduan admin TK-04, dan prompt lanjutan.
+- [Panduan visual](DESIGN.md): token warna, tipografi, komponen bersama, dan aturan aksesibilitas.
 - [Fondasi dan integrasi](docs/development.md): pilihan alat, struktur, batas scaffold, dan cara memindahkan ke repo baru.
 - [Arsitektur](docs/architecture.md): alasan dan konsekuensi keputusan.
 - [Backlog tim](docs/backlog.md): pembagian task dan contoh prompt agent.
