@@ -1,0 +1,22 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.aws/
+*.pem
+*.key
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Add stack-specific generated paths when the application is scaffolded.
+# Commit the chosen package manager lockfile.
+
+node_modules/
+coverage/
+.npm/
