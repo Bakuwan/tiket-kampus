@@ -1,0 +1,35 @@
+<% const next = nextStatus[ticket.status]; %>
+<%- include('../shared/head', { pageTitle: `Laporan #${ticket.id}`, activeNav: 'tickets', narrowShell: true, user }) %>
+<a class="back-link" href="/tickets">&larr; Kembali ke Daftar Unit</a>
+<% if (errors.status) { %>
+  <div class="alert alert--error" role="alert"><p class="alert-text">Status tidak bisa diubah. Periksa status terbaru di bawah, lalu coba lagi.</p></div>
+<% } %>
+<article class="report-sheet">
+  <div class="detail-strip">
+    <span class="detail-id">LAPORAN #<%= ticket.id %></span>
+    <%- include('../shared/status-badge', { status: ticket.status, statusLabels }) %>
+  </div>
+  <h1 class="detail-title"><%= ticket.title %></h1>
+  <h2 class="section-heading">Progres Penanganan</h2>
+  <%- include('../shared/status-stepper', { status: ticket.status, statusLabels }) %>
+  <h2 class="section-heading">Rincian Laporan</h2>
+  <dl class="meta-grid">
+    <div class="meta-entry"><dt>Kategori</dt><dd><%= ticket.category %></dd></div>
+    <div class="meta-entry"><dt>Lokasi</dt><dd><%= ticket.location %></dd></div>
+    <div class="meta-entry"><dt>Waktu Dilaporkan</dt><dd><%= new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(ticket.created_at)) %></dd></div>
+    <div class="meta-entry"><dt>Pelapor</dt><dd>Anggota #<%= ticket.reporter_id %></dd></div>
+  </dl>
+  <h2 class="section-heading">Deskripsi Masalah</h2>
+  <div class="description-box"><%= ticket.description %></div>
+  <h2 class="section-heading">Ubah Status</h2>
+  <% if (next) { %>
+    <form method="post" action="/tickets/<%= encodeURIComponent(ticket.id) %>/status" data-enhance-submit>
+      <% if (locals.csrfToken) { %><input type="hidden" name="_csrf" value="<%= locals.csrfToken %>"><% } %>
+      <input type="hidden" name="status" value="<%= next %>">
+      <button type="submit" class="btn btn-primary" data-loading-text="Menyimpan...">Ubah ke <%= statusLabels[next] %></button>
+    </form>
+  <% } else { %>
+    <p>Laporan ini sudah selesai.</p>
+  <% } %>
+</article>
+<%- include('../shared/footer') %>
