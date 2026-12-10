@@ -1,0 +1,36 @@
+<%- include('../shared/head', { pageTitle: 'Daftar Unit', activeNav: 'tickets', user }) %>
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Laporan Unit</h1>
+    <p class="page-subtitle">Kelola laporan fasilitas dari anggota unit Anda.</p>
+  </div>
+</header>
+<nav class="form-actions" aria-label="Filter status">
+  <% [['', 'Semua'], ...Object.entries(statusLabels)].forEach(([value, label]) => { %>
+    <a class="btn <%= filter === value ? 'btn-primary' : 'btn-secondary' %>" href="/tickets<%= value ? '?status=' + value : '' %>"<% if (filter === value) { %> aria-current="true"<% } %>><%= label %></a>
+  <% }) %>
+</nav>
+<% if (errors.status) { %>
+  <div class="alert alert--error" role="alert"><p class="alert-text">Filter status tidak dikenal. Pilih salah satu filter di atas.</p></div>
+<% } else if (!tickets.length) { %>
+  <section class="empty-sheet">
+    <h2 class="empty-sheet-title">Belum ada laporan<%= filter ? ' berstatus ' + statusLabels[filter] : ' di unit ini' %></h2>
+  </section>
+<% } else { %>
+  <div class="ledger-summary"><span>Menampilkan <strong><%= tickets.length %></strong> laporan</span></div>
+  <ul class="ledger-list">
+    <% tickets.forEach((ticket) => { %>
+      <li class="ledger-item">
+        <a class="ledger-link" href="/tickets/<%= encodeURIComponent(ticket.id) %>">
+          <span class="ledger-code">#<%= ticket.id %></span>
+          <div class="ledger-main">
+            <h2 class="ledger-title"><%= ticket.title %></h2>
+            <p class="ledger-meta"><%= ticket.category %> &middot; <%= ticket.location %> &middot; Anggota #<%= ticket.reporter_id %></p>
+          </div>
+          <div class="ledger-aside"><%- include('../shared/status-badge', { status: ticket.status, statusLabels }) %></div>
+        </a>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+<%- include('../shared/footer') %>
