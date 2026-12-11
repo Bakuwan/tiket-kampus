@@ -86,3 +86,13 @@ Catat ID, tanggal, status (usulan/diterima/tergantikan), masalah, pilihan, keput
 - Pilihan: JavaScript ESM, npm 11, Node.js 24, Express 5, EJS, PostgreSQL 17 dengan `pg` tanpa ORM, ESLint 10, dan test bawaan Node.
 - Alasan: satu bahasa untuk backend/template, query eksplisit untuk otorisasi tenant, dan pengujian tanpa kompilasi atau database bagi logika mandiri.
 - Konsekuensi: belum ada pemeriksaan tipe statis; migration runner dan strategi sesi tetap menjadi pekerjaan anggota database/auth. Docker Compose saat ini hanya konfigurasi lokal.
+
+## ADR-004: deployment satu EC2 dengan Caddy
+
+- Tanggal: 2026-12-11.
+- Status: usulan penanggung jawab deployment, ditinjau lewat PR `feat/deployment`.
+- Masalah: REQ-006 meminta aplikasi dan database berjalan di satu EC2 lewat Docker Compose dan bisa diakses dari browser. Cookie sesi memakai prefix `__Host-` dan atribut `Secure` saat `COOKIE_SECURE=true`, sehingga login di produksi membutuhkan HTTPS.
+- Pilihan: HTTP saja dengan cookie tidak aman, Caddy dengan sertifikat otomatis di EC2, atau Application Load Balancer dengan ACM.
+- Keputusan: Caddy sebagai container ketiga di `compose.prod.yaml`, alamat dari Elastic IP lewat sslip.io, migration dan health check dijalankan oleh `scripts/deploy.sh`, backup dengan `pg_dump`.
+- Alasan: HTTPS tanpa membeli domain atau load balancer, tidak ada dependency npm baru, dan app serta database tetap tidak terbuka ke internet.
+- Konsekuensi: satu VM tetap menjadi titik kegagalan tunggal. Rollback hanya mengembalikan image aplikasi, bukan skema database. Alamat bergantung pada Elastic IP dan layanan sslip.io. Detail operasi ada di [deployment.md](deployment.md).
