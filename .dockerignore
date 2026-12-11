@@ -7,3 +7,5 @@ coverage
 .aws
 *.pem
 *.key
+.deploy
+backups

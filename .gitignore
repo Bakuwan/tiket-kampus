@@ -20,3 +20,7 @@ Thumbs.db
 node_modules/
 coverage/
 .npm/
+
+# Deployment state and database dumps
+.deploy/
+backups/
