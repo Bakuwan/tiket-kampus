@@ -24,7 +24,7 @@ flowchart LR
 | `scripts/deploy.sh` | Build atau pull image, migration, menjalankan stack, health check, rollback otomatis |
 | `scripts/backup.sh` | `pg_dump` ke `backups/`, opsional salin ke S3, menyimpan 7 dump terbaru |
 | `scripts/restore.sh` | Mengganti isi database dengan file dump |
-| `.github/workflows/ci.yml` | Job `check` untuk PR, lalu `build` dan `deploy` otomatis untuk `main` |
+| `.github/workflows/ci-cd.yml` | Job `check` untuk PR, lalu `build` dan `deploy` otomatis untuk `main` |
 
 Port `127.0.0.1:3000` dan `127.0.0.1:5433` dari `compose.yaml` tetap terikat ke localhost server, sehingga tidak terbuka ke internet. Security group juga hanya membuka port 80, 443, dan 22.
 
