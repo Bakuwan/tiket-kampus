@@ -12,8 +12,9 @@ export function createSessionStore(db) {
     async find(token) {
       if (!token || !tokenPattern.test(token)) return null;
       const { rows: [row] } = await db.query(
-        `SELECT s.csrf_token, u.id, u.unit_id, u.role
+        `SELECT s.csrf_token, u.id, u.unit_id, u.role, u.name, un.name AS unit_name
          FROM sessions s LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN units un ON un.id = u.unit_id
          WHERE s.token_hash = $1 AND s.expires_at > CURRENT_TIMESTAMP`,
         [hash(token)],
       );
@@ -21,6 +22,7 @@ export function createSessionStore(db) {
         token,
         csrfToken: row.csrf_token,
         user: row.id === null ? null : { id: row.id, unit_id: row.unit_id, role: row.role },
+        profile: row.id === null ? null : { name: row.name, unit_name: row.unit_name },
       } : null;
     },
 

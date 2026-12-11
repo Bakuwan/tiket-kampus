@@ -1,6 +1,6 @@
 import { requireActor, requireRole } from './validation.js';
 
-const columns = 't.id, t.reporter_id, t.title, t.category, t.location, t.description, t.status, t.created_at';
+const columns = 't.id, t.reporter_id, u.name AS reporter_name, t.title, t.category, t.location, t.description, t.status, t.created_at';
 
 function scope(user) {
   const actor = requireActor(user);
