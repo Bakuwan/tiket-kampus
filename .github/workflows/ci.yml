@@ -19,3 +19,67 @@ jobs:
       - run: docker compose --env-file .env.example config --quiet
       - run: docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.example config --quiet
       - run: docker build -t tiketkampus:ci .
+
+  build:
+    # Pull requests, including ones from forks, never reach this job or deploy.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.name.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.name.outputs.image }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: [self-hosted, linux, tiketkampus-prod]
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/home/deploy/tiket-kampus' }}
+    steps:
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Check out this commit in the deploy directory
+        run: |
+          cd "$DEPLOY_DIR"
+          git fetch --quiet origin
+          git checkout --quiet --detach "$GITHUB_SHA"
+      - name: Deploy
+        run: |
+          cd "$DEPLOY_DIR"
+          scripts/deploy.sh "$IMAGE"
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io

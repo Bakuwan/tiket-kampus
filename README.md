@@ -34,7 +34,7 @@ docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.example conf
 
 ## Deployment
 
-Produksi berjalan di satu EC2 dengan Docker Compose dan Caddy sebagai reverse proxy HTTPS. Langkah AWS, deploy, rollback, serta backup dan restore ada di [panduan deployment](docs/deployment.md).
+Produksi berjalan di satu EC2 dengan Docker Compose dan Caddy sebagai reverse proxy HTTPS. Setiap merge ke `main` membangun image ke GitHub Container Registry, lalu runner di EC2 men-deploy image tersebut. Langkah AWS, pemasangan runner, rollback, serta backup dan restore ada di [panduan deployment](docs/deployment.md).
 
 ```sh
 scripts/deploy.sh                 # build dari commit aktif, migrate, jalankan, health check
