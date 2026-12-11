@@ -17,4 +17,5 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: docker compose --env-file .env.example config --quiet
+      - run: docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.example config --quiet
       - run: docker build -t tiketkampus:ci .

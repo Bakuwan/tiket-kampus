@@ -2,7 +2,7 @@
 
 Prototipe SaaS laporan fasilitas kampus dengan pemisahan data per unit. Member membuat dan memantau laporan sendiri; admin mengelola laporan unitnya.
 
-Repo berisi Express + EJS, PostgreSQL, login dan logout, alur tiket anggota, test, dan Docker Compose lokal. Template admin dan deployment publik dikerjakan terpisah.
+Repo berisi Express + EJS, PostgreSQL, login dan logout, alur tiket anggota dan admin, test, Docker Compose lokal, serta konfigurasi deployment ke AWS EC2.
 
 ## Menjalankan aplikasi lokal
 
@@ -27,9 +27,20 @@ npm run lint
 npm test
 npm run check
 docker compose --env-file .env.example config --quiet
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.example config --quiet
 ```
 
 `npm run check` menjalankan lint dan test tanpa DB. `npm start` menjalankan server tanpa watcher. Tidak ada langkah compile untuk JavaScript. CI juga membangun image Docker; hasil remote baru tersedia setelah repo dipush dan workflow berjalan.
+
+## Deployment
+
+Produksi berjalan di satu EC2 dengan Docker Compose dan Caddy sebagai reverse proxy HTTPS. Langkah AWS, deploy, rollback, serta backup dan restore ada di [panduan deployment](docs/deployment.md).
+
+```sh
+scripts/deploy.sh                 # build dari commit aktif, migrate, jalankan, health check
+scripts/backup.sh                 # pg_dump ke backups/
+scripts/restore.sh <file.dump>    # ganti isi database dari dump
+```
 
 ## Dokumen kerja tim
 
@@ -39,6 +50,7 @@ docker compose --env-file .env.example config --quiet
 - [Backend tiket TK-02](docs/ticket-backend.md): modul, wiring auth/DB/CSRF, kontrak view, dan batas pengujian.
 - [UI anggota & panduan desain TK-03](docs/member-ui.md): hasil UI anggota, kontrak auth/CSRF, panduan admin TK-04, dan prompt lanjutan.
 - [Panduan visual](DESIGN.md): token warna, tipografi, komponen bersama, dan aturan aksesibilitas.
+- [Deployment](docs/deployment.md): EC2, Caddy, deploy, rollback, backup dan restore.
 - [Fondasi dan integrasi](docs/development.md): pilihan alat, struktur, batas scaffold, dan cara memindahkan ke repo baru.
 - [Arsitektur](docs/architecture.md): alasan dan konsekuensi keputusan.
 - [Backlog tim](docs/backlog.md): pembagian task dan contoh prompt agent.
