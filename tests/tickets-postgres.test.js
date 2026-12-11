@@ -16,6 +16,7 @@ test('SQL scopes reads by owner/unit and keeps untrusted values in parameters', 
   await repo.findById({ actor: memberA, id: '7' });
   assert.match(calls[2].text, /t\.id = \$3/);
   assert.deepEqual(calls[2].values, ['1', '10', '7']);
+  for (const { text } of calls) assert.match(text, /u\.name AS reporter_name/);
 });
 
 test('SQL creation uses authenticated reporter and database time; update includes unit and expected status', async () => {

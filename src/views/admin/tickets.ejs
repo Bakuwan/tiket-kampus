@@ -25,7 +25,7 @@
           <span class="ledger-code">#<%= ticket.id %></span>
           <div class="ledger-main">
             <h2 class="ledger-title"><%= ticket.title %></h2>
-            <p class="ledger-meta"><%= ticket.category %> &middot; <%= ticket.location %> &middot; Anggota #<%= ticket.reporter_id %></p>
+            <p class="ledger-meta"><%= ticket.category %> &middot; <%= ticket.location %> &middot; <%= ticket.reporter_name || `Anggota #${ticket.reporter_id}` %></p>
           </div>
           <div class="ledger-aside"><%- include('../shared/status-badge', { status: ticket.status, statusLabels }) %></div>
         </a>

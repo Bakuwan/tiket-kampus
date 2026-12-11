@@ -1,6 +1,6 @@
 # Backend tiket TK-02
 
-Implementasi berada di branch `feat/backend-tiket`. Route, logika bisnis, dan adapter PostgreSQL tersedia. Integrasi database/auth/CSRF dan template EJS asli belum selesai; TK-02 belum dinyatakan selesai end-to-end.
+Implementasi berada di branch `feat/backend-tiket`. Route, logika bisnis, dan adapter PostgreSQL tersedia. Modul ini sudah terhubung dengan database, auth, CSRF, dan template EJS asli.
 
 ## Modul
 
@@ -72,9 +72,9 @@ Template ini belum dibuat. Router memanggil nama dan data berikut; tidak ada for
 | `member/detail` | `ticket`, `errors` |
 | `admin/detail` | `ticket`, `errors` |
 
-Semua render menerima `user` (hanya id/unit_id/role), `statusLabels`, dan `nextStatus`. `errors` adalah objek kode per field; kode validasi saat ini `required`, `too_long`, `invalid`. Error transisi menggunakan `invalid_transition` atau `ticket_changed` pada field `status`. UI memetakan kode menjadi pesan Indonesia. Pada form gagal, hanya empat field laporan yang dipertahankan dan panjangnya dibatasi; password/field tambahan tidak diteruskan.
+Semua render menerima `user`, `statusLabels`, dan `nextStatus`. Otorisasi hanya memakai `id`, `unit_id`, dan `role` dari `user`. Field `name` dan `unit_name` ikut dikirim hanya untuk tampilan. Setiap baris tiket juga membawa `reporter_name` untuk ditampilkan di halaman admin. `errors` adalah objek kode per field; kode validasi saat ini `required`, `too_long`, `invalid`. Error transisi menggunakan `invalid_transition` atau `ticket_changed` pada field `status`. UI memetakan kode menjadi pesan Indonesia. Pada form gagal, hanya empat field laporan yang dipertahankan dan panjangnya dibatasi; password/field tambahan tidak diteruskan.
 
-UI harus meng-escape teks pengguna dengan sintaks EJS yang sesuai, memasang token CSRF dari middleware bersama, dan memakai label status dari kontrak. Aturan akses backend tetap berlaku jika kontrol UI dilewati. Halaman kesalahan umum 403/404/503 masih respons JSON teknis generik dan dapat diintegrasikan dengan halaman error bersama pada task UI.
+UI harus meng-escape teks pengguna dengan sintaks EJS yang sesuai, memasang token CSRF dari middleware bersama, dan memakai label status dari kontrak. Aturan akses backend tetap berlaku jika kontrol UI dilewati. Halaman kesalahan 403, 404, dan 503 dirender lewat `sendError` di `src/http-errors.js` dengan template `shared/error.ejs` bila browser meminta HTML. Tiket yang tidak ada dan tiket di luar akses memakai teks yang sama. Klien yang meminta JSON tetap menerima `{ "error": "<kode>" }`.
 
 ## Pengujian dan batas bukti
 

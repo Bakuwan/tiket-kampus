@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
+import { sendError } from '../http-errors.js';
 import { verifyPassword } from './password.js';
 import { createSessionStore, tokenPattern } from './session-store.js';
 
@@ -22,6 +23,7 @@ export function createAuth(db, { secureCookie = true } = {}) {
     req.authSession = await sessions.find(readCookie(req.headers.cookie, cookieName));
     req.user = req.authSession?.user;
     res.locals.csrfToken = req.authSession?.csrfToken;
+    res.locals.profile = req.authSession?.profile ?? undefined;
     next();
   }
 
@@ -30,7 +32,7 @@ export function createAuth(db, { secureCookie = true } = {}) {
     const supplied = req.body?._csrf;
     if (!expected || typeof supplied !== 'string' || !tokenPattern.test(supplied)
       || !timingSafeEqual(Buffer.from(expected), Buffer.from(supplied))) {
-      return res.status(403).json({ error: 'invalid_csrf_token' });
+      return sendError(req, res, 403, { json: { error: 'invalid_csrf_token' }, code: 'invalid_csrf_token' });
     }
     next();
   }

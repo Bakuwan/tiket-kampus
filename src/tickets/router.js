@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { sendError } from '../http-errors.js';
 import { TicketError } from './errors.js';
 import { FIELD_LIMITS, NEXT_STATUS, STATUS_LABELS, requireActor, requireRole } from './validation.js';
 
@@ -21,7 +22,9 @@ export function createTicketRouter({ service, csrfProtection } = {}) {
   };
   const available = (_req, _res, next) => next(service ? undefined : new TicketError(503, 'tickets_unavailable'));
   const protectWrite = csrfProtection ?? ((_req, _res, next) => next(new TicketError(503, 'csrf_not_configured')));
-  const locals = (req) => ({ user: req.ticketActor, statusLabels: STATUS_LABELS, nextStatus: NEXT_STATUS });
+  // Names are for display only. Authorization keeps using req.ticketActor (id, unit_id, role).
+  const displayUser = (req) => req.ticketActor && { ...req.ticketActor, ...req.res.locals.profile };
+  const locals = (req) => ({ user: displayUser(req), statusLabels: STATUS_LABELS, nextStatus: NEXT_STATUS });
 
   router.get('/new', memberOnly, (_req, res) => {
     res.render('member/new', { values: {}, errors: {}, fieldLimits: FIELD_LIMITS, ...locals(_req) });
@@ -64,9 +67,9 @@ export function createTicketRouter({ service, csrfProtection } = {}) {
       });
     }
   });
-  router.use((error, _req, res, next) => {
+  router.use((error, req, res, next) => {
     if (!(error instanceof TicketError)) return next(error);
-    res.status(error.status).json({ error: error.code });
+    sendError(req, res, error.status, { json: { error: error.code }, code: error.code, user: displayUser(req) });
   });
   return router;
 }

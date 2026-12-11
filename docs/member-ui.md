@@ -125,7 +125,7 @@ Jalankan npm run check dan verifikasi tampilan desktop + mobile, lalu laporkan h
 
 Setelah **TK-01**, **TK-03**, dan **TK-04** digabungkan ke `main`:
 - Sambungkan `createPool`, `createPostgresTicketRepository(pool)`, `createTicketService(repository)`, `authenticate`, `csrfProtection`, dan router auth di `src/server.js` / `src/app.js`, termasuk menutup `pool.end()` saat `SIGTERM`/`SIGINT`.
-- Tambahkan route `GET /` (mengarahkan ke `/tickets` atau `/login`) serta halaman error EJS `403` / `404` / `503` jika dibutuhkan agar browser tidak menerima JSON mentah.
+- Route `GET /` dan halaman error EJS `403`, `404`, dan `503` sudah tersedia, sehingga browser tidak lagi menerima JSON mentah.
 - Untuk reverse proxy HTTPS di EC2, aktifkan `app.set('trust proxy', 1)` agar cookie sesi `Secure` bekerja dengan benar.
 
 ---

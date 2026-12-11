@@ -7,8 +7,9 @@ export const validInput = { title: 'Proyektor rusak', category: 'Peralatan', loc
 
 export function memoryRepository() {
   const units = { 1: '10', 2: '10', 3: '20' };
+  const names = { 1: 'Sari Anggota', 2: 'Budi Anggota', 3: 'Dewi Anggota' };
   const rows = new Map(['1', '2', '3'].map((id) => [id, {
-    id, reporter_id: id, ...validInput, status: 'open', created_at: new Date().toISOString(),
+    id, reporter_id: id, reporter_name: names[id], ...validInput, status: 'open', created_at: new Date().toISOString(),
   }]));
   const visible = (actor, row) => row && units[row.reporter_id] === actor.unit_id
     && (actor.role === 'admin' || row.reporter_id === actor.id);

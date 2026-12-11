@@ -1,0 +1,17 @@
+<%
+  const currentUser = typeof user !== 'undefined' && user ? user : null;
+  const homeHref = currentUser ? '/tickets' : '/login';
+  const homeLabel = currentUser
+    ? (currentUser.role === 'admin' ? 'Kembali ke Daftar Unit' : 'Kembali ke Laporan Saya')
+    : 'Ke halaman masuk';
+%>
+<%- include('head', { pageTitle: title, user: currentUser, narrowShell: true }) %>
+
+<section class="empty-sheet" aria-labelledby="error-title">
+  <p class="empty-sheet-code">Kode <%= status %></p>
+  <h1 id="error-title" class="empty-sheet-title"><%= title %></h1>
+  <p class="empty-sheet-body"><%= message %></p>
+  <a class="btn btn-primary" href="<%= homeHref %>"><%= homeLabel %></a>
+</section>
+
+<%- include('footer') %>
