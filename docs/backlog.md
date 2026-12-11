@@ -4,7 +4,7 @@ Status: usulan task lokal; belum dibuat sebagai GitHub issue. Pembagian lima ang
 
 ## Status fondasi
 
-Scaffold TK-00 sudah tersedia: aplikasi dasar, scripts, lint/test, CI, dan konfigurasi Docker. Rincian validasi/view serta auth belum lengkap; lihat [development.md](development.md). Modul backend tiket telah dibuat dan diuji tanpa DB/UI asli; lihat [ticket-backend.md](ticket-backend.md). Login, tabel domain, dan integrasi akhir belum tersedia.
+Scaffold TK-00 sudah tersedia: aplikasi dasar, scripts, lint/test, CI, dan konfigurasi Docker. Struktur dan titik integrasi ada di [development.md](development.md), modul tiket ada di [ticket-backend.md](ticket-backend.md). Login, tabel domain, halaman member dan admin, deployment EC2, serta integrasi akhir sudah tersedia. Lihat [deployment.md](deployment.md).
 
 ## Urutan integrasi
 

@@ -1,6 +1,6 @@
 # Arsitektur dan keputusan
 
-Status: rancangan usulan berdasarkan S3 dan S4 di `requirements.md`; kontrak Express + EJS telah disetujui pengguna di [contracts.md](contracts.md). Scaffold aplikasi, Dockerfile, dan Compose lokal sudah tersedia; baseline alat tercatat di [development.md](development.md). Modul backend tiket tersedia untuk integrasi; domain database, autentikasi, UI, dan deployment EC2 belum diimplementasikan.
+Status: rancangan usulan berdasarkan S3 dan S4 di `requirements.md`; kontrak Express + EJS telah disetujui pengguna di [contracts.md](contracts.md). Scaffold aplikasi, Dockerfile, dan Compose lokal sudah tersedia; baseline alat tercatat di [development.md](development.md). Modul tiket, database, autentikasi, UI, dan deployment EC2 sudah terintegrasi. Rincian deployment ada di [deployment.md](deployment.md).
 
 ## ADR-001: satu aplikasi untuk prototipe
 
@@ -73,7 +73,7 @@ db/                     # Migration dan seed
 tests/                  # Pengujian integrasi dan alur pengguna
 ```
 
-Struktur scaffold aktual dan titik integrasi ada di `development.md`. File aplikasi memakai `.js` dengan ESM. Direktori auth/UI masih kosong; modul tiket dan titik integrasinya tercatat di `ticket-backend.md`.
+Struktur scaffold aktual dan titik integrasi ada di `development.md`. File aplikasi memakai `.js` dengan ESM. Modul auth ada di `src/auth/`, template di `src/views/`, dan modul tiket beserta titik integrasinya tercatat di `ticket-backend.md`.
 
 ## Format keputusan berikutnya
 
@@ -85,7 +85,7 @@ Catat ID, tanggal, status (usulan/diterima/tergantikan), masalah, pilihan, keput
 - Status: dipilih untuk scaffold atas permintaan persiapan repo utama; detail ada di `development.md`.
 - Pilihan: JavaScript ESM, npm 11, Node.js 24, Express 5, EJS, PostgreSQL 17 dengan `pg` tanpa ORM, ESLint 10, dan test bawaan Node.
 - Alasan: satu bahasa untuk backend/template, query eksplisit untuk otorisasi tenant, dan pengujian tanpa kompilasi atau database bagi logika mandiri.
-- Konsekuensi: belum ada pemeriksaan tipe statis; migration runner dan strategi sesi tetap menjadi pekerjaan anggota database/auth. Docker Compose saat ini hanya konfigurasi lokal.
+- Konsekuensi: belum ada pemeriksaan tipe statis; migration runner dan strategi sesi tetap menjadi pekerjaan anggota database/auth. Docker Compose dipakai untuk lokal dan produksi, lihat ADR-004.
 
 ## ADR-004: deployment satu EC2 dengan Caddy
 
