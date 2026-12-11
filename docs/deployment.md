@@ -166,11 +166,10 @@ mkdir actions-runner && cd actions-runner
 ./config.sh --url https://github.com/Bakuwan/tiket-kampus --token <TOKEN> \
   --name tiketkampus-prod --labels tiketkampus-prod --unattended
 exit
-cd /home/deploy/actions-runner
-sudo ./bin/installdependencies.sh
-sudo ./svc.sh install deploy
-sudo ./svc.sh start
+sudo bash -c 'cd /home/deploy/actions-runner && ./bin/installdependencies.sh && ./svc.sh install deploy && ./svc.sh start && ./svc.sh status'
 ```
+
+Folder home Ubuntu 24.04 memakai izin `750`, sehingga user `ubuntu` hanya bisa masuk ke `/home/deploy` lewat `sudo`.
 
 Runner terdaftar sebagai service systemd, sehingga otomatis berjalan lagi saat instance hidup kembali. Di Settings, Actions, Runners, statusnya harus **Idle**.
 
