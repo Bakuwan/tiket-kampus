@@ -24,6 +24,7 @@ flowchart LR
 | `scripts/deploy.sh` | Build atau pull image, migration, menjalankan stack, health check, rollback otomatis |
 | `scripts/backup.sh` | `pg_dump` ke `backups/`, opsional salin ke S3, menyimpan 7 dump terbaru |
 | `scripts/restore.sh` | Mengganti isi database dengan file dump |
+| `.github/workflows/ci.yml` | Job `check` untuk PR, lalu `build` dan `deploy` otomatis untuk `main` |
 
 Port `127.0.0.1:3000` dan `127.0.0.1:5433` dari `compose.yaml` tetap terikat ke localhost server, sehingga tidak terbuka ke internet. Security group juga hanya membuka port 80, 443, dan 22.
 
@@ -110,21 +111,93 @@ Password empat akun hanya tampil sekali di terminal. Simpan secara privat dan ba
 
 Perintah `docker compose` di tabel memakai variabel dari langkah seed. Di sesi SSH baru, jalankan lagi baris `export` tersebut.
 
-## Update aplikasi
+## 5. Deploy otomatis (sekali)
+
+Setelah langkah ini, setiap merge ke `main` langsung ter-deploy tanpa SSH.
+
+```mermaid
+flowchart LR
+    M[merge ke main] --> C[job check]
+    C --> B[job build: push image ghcr.io/bakuwan/tiket-kampus:sha]
+    B --> D[job deploy di runner EC2]
+    D --> S[scripts/deploy.sh image:sha]
+```
+
+| Job | Mesin | Isi |
+| --- | --- | --- |
+| `check` | GitHub-hosted | Lint, test, validasi Compose, build image. Berjalan di PR dan `main` |
+| `build` | GitHub-hosted | Hanya push ke `main`. Build image dan push ke GHCR dengan `GITHUB_TOKEN` |
+| `deploy` | Self-hosted runner di EC2 | Hanya push ke `main`. Login ke GHCR dengan `GITHUB_TOKEN`, checkout commit yang sama di direktori deploy, menjalankan `scripts/deploy.sh <image>` |
+
+Tidak ada key AWS, key SSH, atau token jangka panjang yang disimpan di GitHub. Runner membuka koneksi keluar ke GitHub, jadi security group tidak perlu diubah.
+
+### 5a. Pengaturan repo (admin repo)
+
+Hanya pemilik repo yang dapat mengubah bagian ini.
+
+1. Settings, Actions, General, bagian "Approval for running fork pull request workflows from contributors": pilih **Require approval for all external contributors**. Ini mencegah PR dari fork menjalankan job di runner EC2.
+2. Settings, Environments, New environment `production`. Di "Deployment branches and tags" pilih **Selected branches and tags**, tambahkan `main`.
+3. Di environment `production`, tambahkan variable `SITE_URL` berisi `https://<SITE_ADDRESS>`. Variable `DEPLOY_DIR` hanya perlu diisi jika direktori deploy bukan `/home/deploy/tiket-kampus`.
+4. Settings, Actions, Runners, **New self-hosted runner**, Linux x64. Salin token dari halaman itu untuk langkah 5c. Token berlaku sekitar satu jam.
+
+### 5b. User `deploy` di server
+
+Runner berjalan sebagai user `deploy` tanpa sudo, pemilik direktori deploy. Dari sesi SSH `ubuntu`:
 
 ```sh
-cd ~/tiket-kampus
-git pull
-scripts/deploy.sh
+cd ~/tiket-kampus && scripts/backup.sh
+sudo adduser --disabled-password --gecos "" deploy
+sudo usermod -aG docker deploy
+sudo mv /home/ubuntu/tiket-kampus /home/deploy/
+sudo chown -R deploy:deploy /home/deploy/tiket-kampus
+sudo -iu deploy bash -c 'cd ~/tiket-kampus && git switch main && git pull && scripts/deploy.sh "$(cat .deploy/current-image)"'
+```
+
+Nama direktori tetap `tiket-kampus`, sehingga nama project Compose dan volume `tiket-kampus_postgres_data` tidak berubah dan data tetap ada. Deploy terakhir membuat ulang container Caddy karena path Caddyfile berpindah.
+
+### 5c. Pasang runner
+
+Ikuti perintah download di halaman New self-hosted runner (versi dan checksum ada di sana), dengan perbedaan berikut:
+
+```sh
+sudo -iu deploy
+mkdir actions-runner && cd actions-runner
+# perintah curl dan tar dari halaman GitHub
+./config.sh --url https://github.com/Bakuwan/tiket-kampus --token <TOKEN> \
+  --name tiketkampus-prod --labels tiketkampus-prod --unattended
+exit
+cd /home/deploy/actions-runner
+sudo ./bin/installdependencies.sh
+sudo ./svc.sh install deploy
+sudo ./svc.sh start
+```
+
+Runner terdaftar sebagai service systemd, sehingga otomatis berjalan lagi saat instance hidup kembali. Di Settings, Actions, Runners, statusnya harus **Idle**.
+
+## Update aplikasi
+
+Merge PR ke `main`. Tab Actions menampilkan job `check`, `build`, lalu `deploy`. Deploy selesai jika job `deploy` hijau dan log terakhirnya `Deploy OK: ghcr.io/bakuwan/tiket-kampus:<sha>`.
+
+Jika runner sedang mati (misalnya sesi Learner Lab berakhir), job `deploy` menunggu sampai runner kembali online.
+
+Deploy manual tetap tersedia, misalnya saat runner bermasalah:
+
+```sh
+sudo -iu deploy
+cd ~/tiket-kampus && git switch main && git pull && scripts/deploy.sh
 ```
 
 ## Rollback
 
-Setiap deploy meninggalkan image bertag commit di server. Untuk kembali ke versi sebelumnya:
+Cara paling mudah: buka run CI dari commit yang ingin dipulihkan di tab Actions, lalu **Re-run jobs** pada job `deploy`. Job itu menjalankan lagi image dengan tag SHA commit tersebut.
+
+Dari server:
 
 ```sh
-docker images tiketkampus
-scripts/deploy.sh tiketkampus:<sha-lama>
+sudo -iu deploy
+cd ~/tiket-kampus
+docker images
+scripts/deploy.sh ghcr.io/bakuwan/tiket-kampus:<sha-lama>
 ```
 
 Migration hanya berjalan maju. Rollback mengembalikan kode aplikasi, bukan skema database. Migration baru sebaiknya tetap kompatibel dengan versi aplikasi sebelumnya.
@@ -133,16 +206,17 @@ Migration hanya berjalan maju. Rollback mengembalikan kode aplikasi, bukan skema
 
 ```sh
 scripts/backup.sh                                   # dump ke backups/
-scp -i labsuser.pem ubuntu@<ELASTIC_IP>:tiket-kampus/backups/<file>.dump .   # dari laptop
+sudo install -o ubuntu -m 600 /home/deploy/tiket-kampus/backups/<file>.dump /home/ubuntu/   # sebagai ubuntu
+scp -i labsuser.pem ubuntu@<ELASTIC_IP>:<file>.dump .        # dari laptop
 scripts/restore.sh backups/<file>.dump              # minta konfirmasi RESTORE
 ```
 
 Dump memakai format custom `pg_dump` dan berisi seluruh tabel, termasuk hash password dan sesi. File dibuat dengan izin hanya untuk pemilik. Restore menghentikan `app`, mengganti isi database dalam satu transaksi, lalu menjalankan `app` kembali.
 
-Salinan ke S3 bersifat opsional. Pasang AWS CLI (`sudo snap install aws-cli --classic`), pastikan role instance boleh menulis ke bucket, lalu jalankan `BACKUP_S3_URI=s3://<bucket>/tiketkampus scripts/backup.sh`. Untuk backup harian, tambahkan ke `crontab -e`:
+Setelah langkah 5b, perintah backup dan restore dijalankan sebagai user `deploy` (`sudo -iu deploy`), dan cron dipasang di `crontab -e` milik user itu. Salinan ke S3 bersifat opsional. Pasang AWS CLI (`sudo snap install aws-cli --classic`), pastikan role instance boleh menulis ke bucket, lalu jalankan `BACKUP_S3_URI=s3://<bucket>/tiketkampus scripts/backup.sh`. Untuk backup harian, tambahkan ke `crontab -e`:
 
 ```text
-0 18 * * * cd /home/ubuntu/tiket-kampus && scripts/backup.sh >> backups/backup.log 2>&1
+0 18 * * * cd /home/deploy/tiket-kampus && scripts/backup.sh >> backups/backup.log 2>&1
 ```
 
 ## Catatan AWS Academy Learner Lab
@@ -154,6 +228,8 @@ Salinan ke S3 bersifat opsional. Pasang AWS CLI (`sudo snap install aws-cli --cl
 ## Operasi harian
 
 ```sh
+sudo -iu deploy
+cd ~/tiket-kampus
 export COMPOSE_FILE=compose.yaml:compose.prod.yaml APP_IMAGE=$(cat .deploy/current-image)
 docker compose ps
 docker compose logs -f app

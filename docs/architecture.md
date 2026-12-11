@@ -96,3 +96,13 @@ Catat ID, tanggal, status (usulan/diterima/tergantikan), masalah, pilihan, keput
 - Keputusan: Caddy sebagai container ketiga di `compose.prod.yaml`, alamat dari Elastic IP lewat sslip.io, migration dan health check dijalankan oleh `scripts/deploy.sh`, backup dengan `pg_dump`.
 - Alasan: HTTPS tanpa membeli domain atau load balancer, tidak ada dependency npm baru, dan app serta database tetap tidak terbuka ke internet.
 - Konsekuensi: satu VM tetap menjadi titik kegagalan tunggal. Rollback hanya mengembalikan image aplikasi, bukan skema database. Alamat bergantung pada Elastic IP dan layanan sslip.io. Detail operasi ada di [deployment.md](deployment.md).
+
+## ADR-005: deploy otomatis lewat GHCR dan self-hosted runner
+
+- Tanggal: 2026-12-11.
+- Status: usulan penanggung jawab deployment, ditinjau lewat PR `feat/cd-pipeline`.
+- Masalah: deploy manual lewat SSH bergantung pada satu orang. Akun AWS Academy Learner Lab memakai kredensial sementara dan tidak mengizinkan pembuatan IAM role atau OIDC provider, sehingga GitHub Actions tidak bisa login ke AWS tanpa menyimpan key.
+- Pilihan: GitHub-hosted runner yang SSH ke EC2 dengan private key di GitHub secrets, OIDC ke AWS lalu SSM atau ECR, atau build di GitHub-hosted runner ke GHCR lalu deploy oleh self-hosted runner di EC2.
+- Keputusan: job `build` mendorong image `ghcr.io/bakuwan/tiket-kampus:<sha>` dengan `GITHUB_TOKEN`. Job `deploy` berjalan di runner EC2 berlabel `tiketkampus-prod` sebagai user `deploy`, hanya untuk push ke `main`, dalam environment `production`.
+- Alasan: tidak ada key AWS, key SSH, atau token jangka panjang di GitHub. Runner hanya membuka koneksi keluar, sehingga port SSH tidak dibuka untuk GitHub. Image yang dites dan yang berjalan di server adalah image yang sama, dan rollback cukup menjalankan ulang job deploy dari commit lama.
+- Konsekuensi: repo bersifat publik, sehingga workflow dari fork wajib menunggu approval agar tidak berjalan di runner EC2. Runner mati saat sesi lab berakhir, sehingga deploy menunggu sampai instance hidup kembali. Grup `docker` setara akses root pada server, jadi akses ke `main` setara akses ke server.
